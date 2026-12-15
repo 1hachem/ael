@@ -118,7 +118,27 @@ On builds with skill management, run `ael skill list` anywhere. Use `ael skill s
 Review changes with `ael skill install --dry-run` or `ael skill uninstall --dry-run`. Installation retires an unchanged legacy `ael` skill only after all four replacements are in place. Uninstall removes only unchanged AEL-managed project copies. Edited and externally managed files stay in place. Run `ael doctor` to find conflicts or a legacy global Claude skill that needs manual review.
 
 <details>
-<summary>Other install methods (container, build from source, manual setup)</summary>
+<summary>Other install methods (Nix, container, build from source, manual setup)</summary>
+
+**Nix** (x86_64/aarch64 Linux and Apple Silicon macOS; packages the prebuilt release binary):
+
+```sh
+nix run github:0xff-ai/ael -- --version   # try it without installing
+nix profile install github:0xff-ai/ael    # install into your user profile
+```
+
+On NixOS or with home-manager, add the flake as an input and use its overlay or package:
+
+```nix
+# flake.nix
+inputs.ael.url = "github:0xff-ai/ael";
+
+# NixOS module (or home.packages for home-manager)
+nixpkgs.overlays = [ inputs.ael.overlays.default ];
+environment.systemPackages = [ pkgs.ael ];
+# or, without the overlay:
+# environment.systemPackages = [ inputs.ael.packages.${pkgs.stdenv.hostPlatform.system}.default ];
+```
 
 **Container** (Linux amd64 and arm64, starting with the upcoming RC): `docker run --rm ghcr.io/0xff-ai/ael:next --version`. Stable releases use `latest`. Mount only trusted repositories. The image disables the daemon and accepts Git repositories owned by any user.
 
